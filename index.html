@@ -12,15 +12,21 @@
       --muted:#6b7280;
       --line:#d1d5db;
       --accent:#2563eb;
+      --accent-dark:#1d4ed8;
+      --secondary:#4b5563;
+      --secondary-dark:#374151;
       --ok:#166534;
       --okbg:#dcfce7;
       --bad:#991b1b;
       --badbg:#fee2e2;
-      --note:#92400e;
-      --notebg:#fef3c7;
+      --clue:#92400e;
+      --cluebg:#fef3c7;
+      --answer:#1e3a8a;
+      --answerbg:#dbeafe;
     }
 
-    *{box-sizing:border-box}
+    * { box-sizing: border-box; }
+
     body{
       margin:0;
       font-family: Arial, Helvetica, sans-serif;
@@ -70,14 +76,19 @@
       padding:10px 14px;
       font-size:0.98rem;
       cursor:pointer;
-    }
-
-    button.secondary{
-      background:#4b5563;
+      transition:background 0.15s ease, opacity 0.15s ease;
     }
 
     button:hover{
-      opacity:0.95;
+      background:var(--accent-dark);
+    }
+
+    button.secondary{
+      background:var(--secondary);
+    }
+
+    button.secondary:hover{
+      background:var(--secondary-dark);
     }
 
     .section{
@@ -91,17 +102,13 @@
 
     .section h2{
       margin-top:0;
+      margin-bottom:8px;
       font-size:1.4rem;
     }
 
     .prompt{
       margin:8px 0 16px;
       font-size:1.02rem;
-    }
-
-    .subtle{
-      color:var(--muted);
-      margin-bottom:12px;
     }
 
     table.quiz-table{
@@ -125,7 +132,7 @@
 
     select{
       width:100%;
-      max-width:320px;
+      max-width:340px;
       padding:10px;
       border-radius:8px;
       border:1px solid var(--line);
@@ -144,6 +151,36 @@
       border-radius:12px;
       padding:14px;
       background:#fafafa;
+    }
+
+    .option input{
+      margin-right:8px;
+    }
+
+    .statement{
+      margin:12px 0;
+      font-size:1rem;
+    }
+
+    .inline-answer{
+      display:inline-block;
+      min-width:180px;
+      margin:0 6px;
+      vertical-align:middle;
+    }
+
+    .check-row{
+      margin:10px 0;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fafafa;
+    }
+
+    .muted-small{
+      color:var(--muted);
+      font-size:0.92rem;
+      margin-top:4px;
     }
 
     .feedback{
@@ -168,61 +205,47 @@
       border:1px solid #fca5a5;
     }
 
-    .explanation{
-      margin-top:10px;
-      background:var(--notebg);
-      border:1px solid #fcd34d;
-      color:var(--note);
+    .question-controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .clue-box{
+      display:none;
+      margin-top:12px;
+      background:var(--cluebg);
+      border:1px solid #facc15;
+      color:var(--clue);
       border-radius:12px;
       padding:12px 14px;
     }
 
-    .inline-answer{
-      display:inline-block;
-      min-width:180px;
-      margin:0 6px;
-      vertical-align:middle;
+    .answer-box{
+      display:none;
+      margin-top:12px;
+      background:var(--answerbg);
+      border:1px solid #7dd3fc;
+      color:var(--answer);
+      border-radius:12px;
+      padding:12px 14px;
     }
 
-    .statement{
-      margin:12px 0;
-      font-size:1rem;
-    }
-
-    .check-row{
-      margin:10px 0;
-      padding:12px;
-      border:1px solid var(--line);
-      border-radius:10px;
-      background:#fafafa;
-    }
-
-    .muted-small{
-      color:var(--muted);
-      font-size:0.92rem;
-    }
-
-    .result-line{
-      font-weight:bold;
-      margin-top:8px;
-    }
-
-    .correct-answer{
-      margin-top:8px;
-      color:#111827;
-    }
-
-    .divider{
-      height:1px;
-      background:var(--line);
-      margin:18px 0;
+    .answer-box ul{
+      margin:8px 0 0 20px;
     }
 
     @media (max-width: 700px){
       .quiz-table th, .quiz-table td{
         font-size:0.95rem;
       }
-      h1{font-size:1.6rem}
+      h1{
+        font-size:1.6rem;
+      }
+      select{
+        max-width:100%;
+      }
     }
   </style>
 </head>
@@ -230,7 +253,7 @@
 <div class="container">
   <h1>Cell Adhesion Self-Test</h1>
   <div class="lead">
-    Practice questions based only on the lecture topics: cell-cell adhesion, cell-matrix adhesion, ECM composition, and adhesion regulation.
+    Practice questions based on the lecture topics: cell-cell adhesion, cell-matrix adhesion, ECM composition, and adhesion regulation.
   </div>
 
   <div class="toolbar">
@@ -301,9 +324,25 @@
       </tr>
     </table>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      Tight junctions make epithelial sheets relatively impermeable, gap junctions communicate between cells, adherens junctions and desmosomes anchor cell to cell, and hemidesmosomes/focal adhesions anchor cells to the ECM.
+
+    <div class="clue-box">
+      Tight junctions seal, gap junctions communicate, adherens junctions plus desmosomes connect cytoskeleton to cytoskeleton, and hemidesmosomes plus focal adhesions connect cytoskeleton to ECM.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Tight junction → cell-cell impermeability</li>
+        <li>Gap junction → cell-cell communication</li>
+        <li>Adherens junctions + desmosomes → connect cytoskeleton to cytoskeleton</li>
+        <li>Hemidesmosomes + focal adhesions → connect cytoskeleton to ECM</li>
+      </ul>
     </div>
   </div>
 
@@ -354,9 +393,24 @@
       </tr>
     </table>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
+
+    <div class="clue-box">
       In the lecture table, adherens junctions and focal adhesions are linked to actin, while desmosomes and hemidesmosomes are linked to intermediate filaments.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Adherens junction → Actin</li>
+        <li>Desmosome → Intermediate filaments</li>
+        <li>Focal adhesion → Actin</li>
+      </ul>
     </div>
   </div>
 
@@ -374,9 +428,20 @@
       <label class="option"><input type="radio" name="q3" value="d"> Cadherins are zinc-dependent ECM proteases.</label>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      The lecture states cadherins are Ca²⁺-dependent CAMs and undergo homophilic cis and trans interactions. That is why matching cadherin type and extracellular calcium matter for adhesion.
+
+    <div class="clue-box">
+      Think about two lecture words associated with cadherins: calcium dependence and homophilic binding.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      Cadherins are Ca²⁺-dependent and typically bind homophilically to cadherins on neighboring cells.
     </div>
   </div>
 
@@ -392,10 +457,24 @@
     <div class="check-row"><label><input type="checkbox" value="c"> Integrins directly form gap junction channels.</label></div>
     <div class="check-row"><label><input type="checkbox" value="d"> Integrins can connect to actin in focal adhesions or to intermediate filaments in hemidesmosomes.</label></div>
 
-    <div class="muted-small">Correct choices: a, b, d</div>
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback" data-answer-multi="a,b,d"></div>
-    <div class="explanation">
-      Integrins are αβ receptors. In the lecture, focal adhesions connect integrins to actin, while hemidesmosomes connect α6β4 integrin to intermediate filaments. Ligand binding is cation-dependent.
+
+    <div class="clue-box">
+      Think structure, ions, and cytoskeletal linkage. Integrins are receptors for ECM, not communication channels.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Integrins are αβ heterodimeric transmembrane adhesion receptors.</li>
+        <li>Integrin ligand binding requires Ca²⁺ and Mg²⁺.</li>
+        <li>Integrins can connect to actin in focal adhesions or to intermediate filaments in hemidesmosomes.</li>
+      </ul>
     </div>
   </div>
 
@@ -413,9 +492,20 @@
       <label class="option"><input type="radio" name="q5" value="d"> Gap junction pore diameter increases.</label>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      The lecture’s fibronectin assay shows that the RGD sequence is required for integrin-mediated adhesion. A soluble RGD peptide acts as a competitor, so adhesion to immobilized fibronectin drops.
+
+    <div class="clue-box">
+      RGD is the minimal integrin-binding sequence in fibronectin. A soluble competitor reduces attachment to immobilized fibronectin.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      Cell adhesion to fibronectin decreases because RGD competes for integrin binding.
     </div>
   </div>
 
@@ -481,9 +571,25 @@
       </tr>
     </table>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      Basal lamina is built around laminin and type IV collagen, while type I collagen is the classic fibrillar collagen of connective tissue. Fibronectin contains the RGD motif recognized by integrins.
+
+    <div class="clue-box">
+      Type IV collagen belongs with basal lamina, Type I collagen with fibrillar connective tissue, laminin is a major basal lamina integrin ligand, and fibronectin contains RGD.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Type IV collagen → sheet-forming collagen of basal lamina</li>
+        <li>Type I collagen → major fibrillar collagen of connective tissue</li>
+        <li>Laminin → principal basal lamina ligand for integrins</li>
+        <li>Fibronectin → contains an RGD integrin-binding sequence</li>
+      </ul>
     </div>
   </div>
 
@@ -501,9 +607,20 @@
       <label class="option"><input type="radio" name="q7" value="d"> MMP secretion → cadherin cleavage → basal lamina assembly</label>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      The lecture describes inactive integrins becoming activated by talin and kindlin, then binding ECM and actin-associated proteins, clustering, and forming focal adhesions.
+
+    <div class="clue-box">
+      Focus on the lecture sequence: inactive integrins become activated, bind ECM, associate with adaptors and actin, then cluster to form focal adhesions.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      integrin activation → ligand binding → clustering with actin/adaptors → focal adhesion formation
     </div>
   </div>
 
@@ -521,9 +638,20 @@
       <label class="option"><input type="radio" name="q8" value="d"> Hemidesmosomes are stable basal epithelial junctions that connect intermediate filaments to the basal lamina through α6β4 integrin.</label>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      Hemidesmosomes are basal cell-matrix anchoring junctions in epithelia. They are stable, use α6β4 integrin, and connect to intermediate filaments rather than actin.
+
+    <div class="clue-box">
+      Hemidesmosomes are basal, stable, epithelial, and linked to intermediate filaments rather than actin.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      Hemidesmosomes are stable basal epithelial junctions that connect intermediate filaments to the basal lamina through α6β4 integrin.
     </div>
   </div>
 
@@ -564,9 +692,24 @@
       </select>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      Tight junctions regulate movement between cells, especially selective paracellular passage. Gap junctions are built from connexins: 6 per hemichannel, 2 hemichannels per complete channel.
+
+    <div class="clue-box">
+      Tight junctions regulate movement between cells. Gap junctions are communication channels made from connexins, with 6 connexins per hemichannel.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Tight junctions mainly regulate → paracellular permeability</li>
+        <li>Gap junction channels are built from → connexins</li>
+        <li>A single gap junction channel contains → 12 connexin subunits total</li>
+      </ul>
     </div>
   </div>
 
@@ -582,10 +725,24 @@
     <div class="check-row"><label><input type="checkbox" value="c"> MMPs can only cleave collagens and never affect signaling molecules.</label></div>
     <div class="check-row"><label><input type="checkbox" value="d"> MMPs can remodel ECM and can also affect tissue architecture by cleaving basement membrane or intercellular junction-related structures.</label></div>
 
-    <div class="muted-small">Correct choices: a, b, d</div>
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback" data-answer-multi="a,b,d"></div>
-    <div class="explanation">
-      The lecture describes MMPs as zinc-dependent, produced as inactive precursors, and important in ECM remodeling. It also notes they can influence epithelial architecture and signaling outcomes.
+
+    <div class="clue-box">
+      Focus on three lecture ideas: zinc dependence, inactive precursor form, and remodeling of ECM plus tissue architecture.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>MMPs are zinc-dependent enzymes.</li>
+        <li>MMPs are synthesized as inactive zymogens.</li>
+        <li>MMPs can remodel ECM and can also affect tissue architecture by cleaving basement membrane or intercellular junction-related structures.</li>
+      </ul>
     </div>
   </div>
 
@@ -603,9 +760,20 @@
       <label class="option"><input type="radio" name="q11" value="d"> Basal lamina exists only in bone.</label>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      The lecture distinguishes thin sheet-like basal lamina from connective tissue ECM. Basal lamina underlies epithelia and separates them from connective tissue.
+
+    <div class="clue-box">
+      The lecture contrasts sheet-like basal lamina under cells with connective tissue, which contains multiple cell types and supporting ECM.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      Basal lamina is a thin sheet-like ECM underlying organized groups of cells and separating them from connective tissue.
     </div>
   </div>
 
@@ -623,9 +791,20 @@
       <label class="option"><input type="radio" name="q12" value="d"> Because hemidesmosomes convert into desmosomes.</label>
     </div>
 
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
     <div class="feedback"></div>
-    <div class="explanation">
-      The lecture explicitly states that integrin ligand binding is cation-dependent, including Ca²⁺ and Mg²⁺. Chelation removes those ions and weakens binding.
+
+    <div class="clue-box">
+      Think back to the integrin lecture slide: ligand binding is cation-dependent, especially Ca²⁺ and Mg²⁺.
+    </div>
+
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      Because integrin binding to its ligand requires divalent cations such as Ca²⁺ and Mg²⁺.
     </div>
   </div>
 </div>
@@ -697,7 +876,7 @@
     if (!anyQuestion) return 0;
 
     feedback.className = 'feedback ' + (correct ? 'ok' : 'bad');
-    feedback.textContent = correct ? 'Correct.' : 'Not quite. Review the explanation below and try again.';
+    feedback.textContent = correct ? 'Correct.' : 'Not quite. Use the clue or show answers.';
     return correct ? sectionPoints(section) : 0;
   }
 
@@ -718,16 +897,51 @@
   }
 
   function resetQuiz() {
-    document.querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+    document.querySelectorAll('select').forEach(sel => {
+      sel.selectedIndex = 0;
+    });
+
     document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
       input.checked = false;
     });
+
     document.querySelectorAll('.feedback').forEach(fb => {
       fb.className = 'feedback';
       fb.textContent = '';
     });
+
+    document.querySelectorAll('.clue-box').forEach(box => {
+      box.style.display = 'none';
+    });
+
+    document.querySelectorAll('.answer-box').forEach(box => {
+      box.style.display = 'none';
+    });
+
+    document.querySelectorAll('.question-controls button:first-child').forEach(btn => {
+      btn.textContent = 'Provide Clue';
+    });
+
     document.getElementById('score').textContent = 0;
     document.getElementById('total').textContent = calculateTotal();
+  }
+
+  function toggleClue(button) {
+    const section = button.closest('.section');
+    const clueBox = section.querySelector('.clue-box');
+    if (!clueBox) return;
+
+    const isHidden = clueBox.style.display === 'none' || clueBox.style.display === '';
+    clueBox.style.display = isHidden ? 'block' : 'none';
+    button.textContent = isHidden ? 'Hide Clue' : 'Provide Clue';
+  }
+
+  function showAnswers(button) {
+    const section = button.closest('.section');
+    const answerBox = section.querySelector('.answer-box');
+    if (!answerBox) return;
+
+    answerBox.style.display = 'block';
   }
 
   document.getElementById('total').textContent = calculateTotal();
